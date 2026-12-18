@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#ffe4ec" />
+  <title>Happy Sweet 16th Birthday, Aera! 🎀💖</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Quicksand, Fredoka, & Pacifico -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            quicksand: ['Quicksand', 'sans-serif'],
+            fredoka: ['Fredoka', 'sans-serif'],
+            pacifico: ['Pacifico', 'cursive'],
+          },
+          colors: {
+            pinky: {
+              50: '#fff5f7',
+              100: '#ffe4ec',
+              200: '#ffccd9',
+              300: '#ffa3bc',
+              400: '#ff6b98',
+              500: '#f43f75',
+              600: '#e11d58',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #fff0f5 0%, #ffe4ec 40%, #ffd6e7 100%);
+      color: #5c2a3a;
+      overflow-x: hidden;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Kompatibilitas tombol & input untuk Safari/iOS & Chrome */
+    button, input, label {
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
+    }
+
+    /* Glassmorphism kompatibel Safari */
+    .glass-panel {
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #fff0f5 0%, #ffe4ec 40%, #ffd6e7 100%);
+      color: #5c2a3a;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Animasi mengambang */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    @keyframes riseUp {
+      0% {
+        transform: translateY(105vh) scale(0.6) rotate(0deg);
+        opacity: 0;
+      }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.75; }
+      100% {
+        transform: translateY(-15vh) scale(1.2) rotate(35deg);
+        opacity: 0;
+      }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    .animate-pulse-soft {
+      animation: pulseSoft 2.4s ease-in-out infinite;
+    }
+
+    /* Latar hati melayang */
+    .floating-heart {
+      position: fixed;
+      bottom: -30px;
+      pointer-events: none;
+      z-index: 1;
+      animation: riseUp linear infinite;
+      user-select: none;
+    }
+
+    /* Gaya Polaroid */
+    .polaroid-card {
+      background: #ffffff;
+      padding: 12px 12px 18px 12px;
+      border-radius: 16px;
+      box-shadow: 0 12px 26px rgba(244, 63, 117, 0.14), 0 4px 10px rgba(0, 0, 0, 0.04);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .polaroid-card:hover {
+      transform: translateY(-6px) rotate(0deg) scale(1.02) !important;
+      box-shadow: 0 18px 34px rgba(244, 63, 117, 0.24);
+      z-index: 10;
+    }
+
+    /* Tekstur kertas garis halus untuk surat cinta */
+    .letter-paper {
+      background-color: #fffafd;
+      background-image: linear-gradient(to bottom, transparent 31px, rgba(255, 163, 188, 0.28) 32px);
+      background-size: 100% 32px;
+    }
+
+    /* Transisi muncul */
+    .fade-in-section {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .fade-in-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ffe4ec;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #ffa3bc;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ff6b98;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-pink-200 selection:text-pink-900">
+
+  <!-- Container Hati Melayang -->
+  <div id="hearts-container" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- ================= 1. HALAMAN PEMBUKA (ENVELOPE / KADO INTERAKTIF) ================= -->
+  <div id="opening-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center transition-all duration-700 ease-in-out" style="background: linear-gradient(145deg, #ffe4ec 0%, #ffc2d4 50%, #ff9ebb 100%); padding-top: max(1.5rem, env(safe-area-inset-top)); padding-bottom: max(1.5rem, env(safe-area-inset-bottom));">
+    <div class="max-w-md w-full bg-white/85 glass-panel rounded-3xl p-8 shadow-2xl border-4 border-white relative overflow-hidden">
+      <!-- Dekorasi Pita di sudut -->
+      <div class="absolute -top-3 -right-3 text-4xl rotate-12 select-none">🎀</div>
+      <div class="absolute -bottom-3 -left-3 text-4xl -rotate-12 select-none">💖</div>
+
+      <p class="font-fredoka text-sm uppercase tracking-widest text-pink-500 font-semibold mb-2">
+        Ada Kejutan Spesial Untukmu
+      </p>
+
+      <!-- Ilustrasi Amplop / Kado SVG -->
+      <div class="my-5 flex justify-center">
+        <div class="animate-float cursor-pointer" onclick="openSurprise()">
+          <svg width="130" height="110" viewBox="0 0 130 110" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-lg">
+            <rect x="10" y="25" width="110" height="75" rx="14" fill="#ffccd9" stroke="#f43f75" stroke-width="4"/>
+            <path d="M12 30L65 68L118 30" fill="#ffe4ec" stroke="#f43f75" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="65" cy="64" r="14" fill="#f43f75"/>
+            <path d="M65 71C65 71 57 65.8 57 60.8C57 58.1 59.1 56 61.6 56C63.1 56 64.4 56.8 65 58C65.6 56.8 66.9 56 68.4 56C70.9 56 73 58.1 73 60.8C73 65.8 65 71 65 71Z" fill="white"/>
+            <path d="M40 16C40 10 47 8 53 15L65 25L77 15C83 8 90 10 90 16C90 22 83 25 65 25C47 25 40 22 40 16Z" fill="#ff6b98" stroke="#f43f75" stroke-width="3"/>
+          </svg>
+        </div>
+      </div>
+
+      <h1 class="font-pacifico text-3xl sm:text-4xl text-pink-600 mb-2">
+        Halo, Aera!
+      </h1>
+      <p class="text-sm sm:text-base text-pink-800/80 font-medium mb-6">
+        Seseorang bernama <span class="font-bold text-pink-600">Reyy</span> menyiapkan halaman kecil penuh cinta untuk ulang tahunmu yang ke-16 🎀
+      </p>
+
+      <button id="open-btn" onclick="openSurprise()" class="animate-pulse-soft w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-pink-400 via-pink-500 to-rose-500 text-white font-fredoka font-semibold text-lg shadow-lg shadow-pink-400/40 hover:scale-105 active:scale-95 transition-transform flex items-center justify-center gap-2">
+        <span>💌</span>
+        <span>Buka Kejutan</span>
+        <span>✨</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= KONTEN UTAMA WEBSITE ================= -->
+  <main id="main-content" class="hidden relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pb-24 pt-8">
+
+    <!-- Bar Tombol Aksi Mengambang (Musik & Konfeti & QR) -->
+    <div class="fixed bottom-4 right-4 z-40 flex flex-col gap-2.5">
+      <button onclick="launchConfetti()" title="Lempar Konfeti" class="w-12 h-12 rounded-full bg-white/95 border-2 border-pink-300 shadow-lg flex items-center justify-center text-xl hover:scale-110 active:scale-95 transition-transform">
+        🎉
+      </button>
+      <button id="music-toggle-btn" onclick="toggleMusic()" title="Putar / Hentikan Musik" class="w-12 h-12 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 border-2 border-white text-white shadow-lg flex items-center justify-center text-xl hover:scale-110 active:scale-95 transition-transform">
+        🎵
+      </button>
+    </div>
+
+    <!-- 2. HERO SECTION -->
+    <section class="fade-in-section text-center pt-6 pb-12 sm:pt-10 sm:pb-16">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-pink-200 shadow-sm text-pink-600 font-fredoka text-xs sm:text-sm font-medium mb-5">
+        <span>🎀</span>
+        <span>21 Desember 2010 • Ke-16</span>
+        <span>🎀</span>
+      </div>
+
+      <h1 class="font-pacifico text-4xl sm:text-6xl text-pink-600 drop-shadow-sm leading-tight mb-4">
+        Happy Sweet 16th Birthday,<br class="hidden sm:block" /> Aera! 🎀💖
+      </h1>
+
+      <p class="font-fredoka text-lg sm:text-xl text-pink-800/90 font-medium mb-2">
+        Aera Zara Fayza
+      </p>
+      <p class="max-w-xl mx-auto text-sm sm:text-base text-pink-900/75 leading-relaxed mb-8">
+        Hari ini adalah hari yang sangat spesial karena tepat pada 21 Desember 2026, kamu genap berusia 16 tahun! Semoga dunia selalu lembut dan baik padamu.
+      </p>
+
+      <!-- Tombol Aksi Cepat -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="launchConfetti()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-400 to-rose-500 text-white font-fredoka font-medium shadow-md shadow-pink-300/60 hover:scale-105 active:scale-95 transition-transform flex items-center gap-2">
+          <span>🎊</span> Rayakan Lagi
+        </button>
+        <a href="#galeri-foto" class="px-5 py-2.5 rounded-full bg-white text-pink-600 border-2 border-pink-200 font-fredoka font-medium shadow-sm hover:bg-pink-50 active:scale-95 transition-all flex items-center gap-2">
+          <span>📸</span> Lihat Foto Cantikmu
+        </a>
+        <a href="#qr-section" class="px-5 py-2.5 rounded-full bg-white text-pink-600 border-2 border-pink-200 font-fredoka font-medium shadow-sm hover:bg-pink-50 active:scale-95 transition-all flex items-center gap-2">
+          <span>📲</span> QR Code
+        </a>
+      </div>
+    </section>
+
+    <!-- 3. COUNTER KEBERSAMAAN (SEJAK 17 MEI 2024) -->
+    <section class="fade-in-section mb-14">
+      <div class="bg-white/85 glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-pink-200/80 text-center relative overflow-hidden">
+        <div class="absolute top-3 left-4 text-2xl opacity-70">🌸</div>
+        <div class="absolute top-3 right-4 text-2xl opacity-70">🌸</div>
+
+        <p class="font-fredoka text-xs sm:text-sm uppercase tracking-widest text-pink-500 font-semibold mb-1">
+          Our Love Journey
+        </p>
+        <h2 class="font-pacifico text-2xl sm:text-3xl text-pink-600 mb-2">
+          Sudah Bersama Sejak 17 Mei 2024
+        </h2>
+        <p class="text-xs sm:text-sm text-pink-800/75 mb-6">
+          Menghitung otomatis setiap detik kebahagiaan Reyy & Aera 💕
+        </p>
+
+        <!-- Kotak Angka -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-2xl mx-auto">
+          <div class="bg-pink-50/90 rounded-2xl p-4 border border-pink-200 shadow-inner">
+            <div id="count-years" class="font-fredoka text-3xl sm:text-4xl font-bold text-pink-600">0</div>
+            <div class="text-xs sm:text-sm font-semibold text-pink-800/70 mt-1">Tahun</div>
+          </div>
+          <div class="bg-pink-50/90 rounded-2xl p-4 border border-pink-200 shadow-inner">
+            <div id="count-months" class="font-fredoka text-3xl sm:text-4xl font-bold text-pink-600">0</div>
+            <div class="text-xs sm:text-sm font-semibold text-pink-800/70 mt-1">Bulan</div>
+          </div>
+          <div class="bg-pink-50/90 rounded-2xl p-4 border border-pink-200 shadow-inner">
+            <div id="count-days" class="font-fredoka text-3xl sm:text-4xl font-bold text-pink-600">0</div>
+            <div class="text-xs sm:text-sm font-semibold text-pink-800/70 mt-1">Hari</div>
+          </div>
+          <div class="bg-gradient-to-br from-pink-400 to-rose-500 rounded-2xl p-4 text-white shadow-md">
+            <div id="count-total-days" class="font-fredoka text-3xl sm:text-4xl font-bold">0</div>
+            <div class="text-xs sm:text-sm font-medium opacity-95 mt-1">Total Hari</div>
+          </div>
+        </div>
+        <p id="live-clock-detail" class="mt-5 text-xs sm:text-sm font-medium text-pink-700/80"></p>
+      </div>
+    </section>
+
+    <!-- 4. KARTU PESAN SPESIAL (LOVE LETTER) -->
+    <section id="surat-cinta" class="fade-in-section mb-14">
+      <div class="max-w-2xl mx-auto letter-paper rounded-3xl p-6 sm:p-10 shadow-xl border-2 border-pink-200 relative overflow-hidden">
+        <div class="flex items-center justify-between border-b-2 border-dashed border-pink-200 pb-3 mb-5">
+          <span class="font-fredoka text-xs sm:text-sm uppercase tracking-widest text-pink-500 font-semibold">💌 Surat Kecil Untukmu</span>
+          <span class="text-xl">🎀</span>
+        </div>
+
+        <h2 class="font-pacifico text-2xl sm:text-3xl text-pink-600 mb-4">
+          Untuk Aera Zara Fayza 💖
+        </h2>
+
+        <p class="font-fredoka text-base sm:text-lg text-pink-800 font-semibold leading-relaxed bg-pink-100/70 p-4 rounded-2xl border border-pink-200 mb-5">
+          "SELAMAT ULANG TAHUN YA CANTIK SEMOGA PANJANG UMUR SEHAT SELALU DAN DILANCARKAN REZEKINYA"
+        </p>
+
+        <p class="text-sm sm:text-base text-pink-900/85 leading-relaxed mb-6">
+          Terima kasih sudah selalu hadir dan bikin hari-hariku terasa lebih manis sejak 17 Mei 2024. Tetap jadi Aera yang lucu, baik hati, dan selalu ceria di usia ke-16 ini ya. Aku sayang kamu selalu! 💕
+        </p>
+
+        <div class="text-right">
+          <p class="text-xs text-pink-700/70 font-medium">Dengan penuh cinta,</p>
+          <p class="font-pacifico text-2xl text-pink-600 mt-1">Reyy 💗</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. GALERI 10 FOTO POLAROID AERA -->
+    <section id="galeri-foto" class="fade-in-section mb-14">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-pink-200 text-pink-600 font-fredoka text-xs font-semibold mb-2">
+          <span>📸</span> Galeri Polaroid
+        </div>
+        <h2 class="font-pacifico text-3xl sm:text-4xl text-pink-600 mb-2">
+          10 Momen Manis Aera
+        </h2>
+        <p class="text-xs sm:text-sm text-pink-800/80 max-w-lg mx-auto">
+          Klik tombol di bawah atau tap langsung kartu foto untuk memilih foto Aera dari perangkatmu!
+        </p>
+      </div>
+
+      <div id="polaroid-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- 6. FITUR QR CODE / BARCODE BERBENTUK LOVE -->
+    <section id="qr-section" class="fade-in-section mb-10">
+      <div class="max-w-xl mx-auto bg-white/90 glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-pink-200 text-center">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100 text-pink-600 font-fredoka text-xs font-semibold mb-3">
+          <span>💖</span> Scan Untuk Membuka
+        </div>
+        <h2 class="font-pacifico text-2xl sm:text-3xl text-pink-600 mb-2">
+          Barcode / QR Code Love
+        </h2>
+        <p class="text-xs sm:text-sm text-pink-800/80 mb-5">
+          QR Code ini dibingkai bentuk <strong>Love</strong> yang lucu dan menggunakan koreksi error tinggi (Level H) dengan ikon hati di tengah agar tetap <strong>100% bisa di-scan</strong> di kamera Chrome maupun Safari!
+        </p>
+
+        <!-- Input URL kustom (bisa diisi link website setelah di-hosting) -->
+        <div class="max-w-md mx-auto mb-5 flex flex-col sm:flex-row gap-2">
+          <input
+            type="url"
+            id="qr-url-input"
+            placeholder="Masukkan link website (contoh: https://...)"
+            class="flex-1 px-4 py-2.5 rounded-full border-2 border-pink-200 bg-pink-50/70 text-pink-900 placeholder-pink-400 text-xs sm:text-sm focus:outline-none focus:border-pink-400"
+          />
+          <button
+            onclick="updateHeartQR()"
+            class="px-5 py-2.5 rounded-full bg-pink-500 hover:bg-pink-600 text-white font-fredoka font-medium text-xs sm:text-sm shadow-sm active:scale-95 transition-all"
+          >
+            Buat Barcode
+          </button>
+        </div>
+
+        <!-- Canvas Hasil Barcode Love (Siap Scan & Siap Download) -->
+        <div class="flex justify-center mb-5">
+          <canvas
+            id="heart-qr-canvas"
+            width="600"
+            height="580"
+            class="w-full max-w-[300px] sm:max-w-[340px] h-auto rounded-3xl drop-shadow-lg"
+            aria-label="QR Code berbentuk Love untuk Aera"
+          ></canvas>
+        </div>
+
+        <!-- Elemen tersembunyi untuk generate QR mentah sebelum digambar ke canvas love -->
+        <div id="qrcode-hidden" class="hidden"></div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="downloadQRCode()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-400 to-rose-500 text-white font-fredoka font-medium text-sm shadow-md hover:scale-105 active:scale-95 transition-transform flex items-center gap-2">
+            <span>⬇️</span> Download Barcode Love (PNG)
+          </button>
+          <button onclick="copyPageLink()" class="px-5 py-2.5 rounded-full bg-pink-100 text-pink-700 font-fredoka font-medium text-sm hover:bg-pink-200 active:scale-95 transition-all flex items-center gap-2">
+            <span>🔗</span> Salin Link
+          </button>
+        </div>
+
+        <p id="copy-toast" class="mt-3 text-xs font-semibold text-pink-600 opacity-0 transition-opacity duration-300">
+          Link berhasil disalin! 💖
+        </p>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="text-center text-xs sm:text-sm text-pink-800/70 pt-6">
+      <p>Dibuat dengan sepenuh hati oleh <span class="font-bold text-pink-600">Reyy</span> untuk <span class="font-bold text-pink-600">Aera Zara Fayza</span> 🎀</p>
+      <p class="mt-1">Happy Sweet 16th Birthday • 21 Desember 2026</p>
+    </footer>
+  </main>
+
+  <!-- ================= JAVASCRIPT ================= -->
+  <script>
+    // Data 10 Foto Polaroid Aera
+    const photosData = [
+      { file: '1000334767.jpg', caption: 'Cantiknya selalu bikin jatuh cinta 💖', rotate: '-2deg' },
+      { file: '1000309714.jpg', caption: 'Senyum manis kesayangan Reyy 🌸', rotate: '1.8deg' },
+      { file: '1000265456.jpg', caption: 'Gemes banget sih kamu 🥺🎀', rotate: '-1.5deg' },
+      { file: '1000398194.jpg', caption: 'Tetap jadi diri sendiri yang lucu ✨', rotate: '2.2deg' },
+      { file: '1000390974.jpg', caption: 'Suka banget sama gaya kamu! 💕', rotate: '-1.8deg' },
+      { file: '1000383064.jpg', caption: 'Momen manis yang selalu diingat 🌷', rotate: '1.5deg' },
+      { file: '1000378165.jpg', caption: 'Bidadari kecilku yang ke-16 👑', rotate: '-2.2deg' },
+      { file: '1000373264.jpg', caption: 'Bahagia selalu ya cantik! 🍓', rotate: '1.2deg' },
+      { file: '1000364530.jpg', caption: 'Lucu pol, nggak ada obat 🥰', rotate: '-1.3deg' },
+      { file: '1000363855.jpg', caption: 'Love you always, Aera! 💗', rotate: '2deg' },
+    ];
+
+    // Buat Hati Melayang di Background
+    function initFloatingHearts() {
+      const container = document.getElementById('hearts-container');
+      const icons = ['💖', '💗', '💓', '🎀', '🌸', '✨', '💕'];
+      for (let i = 0; i < 18; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'floating-heart';
+        heart.textContent = icons[Math.floor(Math.random() * icons.length)];
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.fontSize = (14 + Math.random() * 16) + 'px';
+        heart.style.animationDuration = (9 + Math.random() * 10) + 's';
+        heart.style.animationDelay = (Math.random() * 8) + 's';
+        container.appendChild(heart);
+      }
+    }
+
+    // Efek Confetti
+    function launchConfetti() {
+      if (typeof confetti !== 'function') return;
+      const colors = ['#ff6b98', '#ffccd9', '#f43f75', '#ffd700', '#ffffff', '#ffa3bc'];
+      confetti({
+        particleCount: 90,
+        spread: 75,
+        origin: { y: 0.6 },
+        colors: colors,
+      });
+      setTimeout(() => {
+        confetti({
+          particleCount: 55,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0, y: 0.7 },
+          colors: colors,
+        });
+        confetti({
+          particleCount: 55,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1, y: 0.7 },
+          colors: colors,
+        });
+      }, 220);
+    }
+
+    // Buka Kejutan (Halaman Pembuka -> Konten Utama)
+    function openSurprise() {
+      const overlay = document.getElementById('opening-overlay');
+      const main = document.getElementById('main-content');
+
+      // Inisialisasi & resume AudioContext khusus Safari iOS tepat di dalam event klik user
+      initAndResumeAudioForSafari();
+
+      launchConfetti();
+      overlay.style.opacity = '0';
+      overlay.style.transform = 'scale(1.06)';
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        main.classList.remove('hidden');
+        revealSections();
+        generateHeartQRCode(window.location.href);
+        startMusicIfAllowed();
+      }, 650);
+    }
+
+    // Animasi muncul saat scroll
+    // Helper: gambar bentuk hati (Love) pada Canvas
+    function drawHeartShape(ctx, cx, cy, size) {
+      ctx.beginPath();
+      const topCurveHeight = size * 0.3;
+      ctx.moveTo(cx, cy + topCurveHeight);
+      // Kurva kiri atas
+      ctx.bezierCurveTo(
+        cx, cy,
+        cx - size / 2, cy,
+        cx - size / 2, cy + topCurveHeight
+      );
+      // Kurva kiri bawah
+      ctx.bezierCurveTo(
+        cx - size / 2, cy + (size + topCurveHeight) / 2,
+        cx, cy + (size + topCurveHeight) / 1.35,
+        cx, cy + size
+      );
+      // Kurva kanan bawah
+      ctx.bezierCurveTo(
+        cx, cy + (size + topCurveHeight) / 1.35,
+        cx + size / 2, cy + (size + topCurveHeight) / 2,
+        cx + size / 2, cy + topCurveHeight
+      );
+      // Kurva kanan atas
+      ctx.bezierCurveTo(
+        cx + size / 2, cy,
+        cx, cy,
+        cx, cy + topCurveHeight
+      );
+      ctx.closePath();
+    }
+
+    // Generate QR Code Berbentuk Love penuh motif piksel (persis seperti contoh, tetap 100% bisa di-scan)
+    function generateHeartQRCode(targetUrl) {
+      const urlToEncode = (targetUrl || window.location.href).trim() || 'https://example.com';
+      const urlInput = document.getElementById('qr-url-input');
+      if (urlInput && !urlInput.value) {
+        urlInput.value = window.location.href;
+      }
+
+      const hiddenContainer = document.getElementById('qrcode-hidden');
+      hiddenContainer.innerHTML = '';
+
+      try {
+        new QRCode(hiddenContainer, {
+          text: urlToEncode,
+          width: 280,
+          height: 280,
+          colorDark: '#ff002b',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H,
+        });
+      } catch (err) {
+        console.error('QR Code gagal dimuat:', err);
+        return;
+      }
+
+      // Beri jeda singkat agar library selesai merender canvas/img
+      setTimeout(() => {
+        const rawCanvas = hiddenContainer.querySelector('canvas');
+        const rawImg = hiddenContainer.querySelector('img');
+        const source = rawCanvas || rawImg;
+        if (!source) return;
+
+        const canvas = document.getElementById('heart-qr-canvas');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+
+        // Latar belakang putih bersih
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        // 1. Klip seluruh area luar ke bentuk Hati (Love)
+        ctx.save();
+        drawHeartShape(ctx, w / 2, 18, 540);
+        ctx.clip();
+
+        // 2. Isi seluruh bagian dalam hati dengan motif piksel QR acak merah-putih yang padat
+        const cellSize = 9;
+        // Gunakan seed sederhana dari URL agar pola konsisten untuk URL yang sama
+        let seed = 0;
+        for (let i = 0; i < urlToEncode.length; i++) {
+          seed = (seed * 31 + urlToEncode.charCodeAt(i)) % 100000;
+        }
+        const pseudoRandom = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+
+        ctx.fillStyle = '#ff002b';
+        for (let y = 0; y < h; y += cellSize) {
+          for (let x = 0; x < w; x += cellSize) {
+            if (pseudoRandom() > 0.42) {
+              ctx.fillRect(x, y, cellSize, cellSize);
+            }
+          }
+        }
+        ctx.restore();
+
+        // 3. Kotak putih tipis (quiet zone) di tengah untuk QR asli agar 100% bisa di-scan
+        const qrSize = 270;
+        const qrX = (w - qrSize) / 2;
+        const qrY = 148;
+        const pad = 12;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(qrX - pad, qrY - pad, qrSize + pad * 2, qrSize + pad * 2);
+
+        // 4. Gambar QR Code asli di tengah
+        ctx.drawImage(source, qrX, qrY, qrSize, qrSize);
+
+        // 5. Ikon hati merah dengan tepi putih di tengah QR Code (aman karena Error Correction Level H)
+        const centerX = w / 2;
+        const centerY = qrY + qrSize / 2;
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, 29, 0, Math.PI * 2);
+        ctx.fill();
+        drawHeartShape(ctx, centerX, centerY - 17, 36);
+        ctx.fillStyle = '#ff002b';
+        ctx.fill();
+        ctx.restore();
+      }, 120);
+    }
+
+    // Update Barcode Love dari input URL
+    function updateHeartQR() {
+      const input = document.getElementById('qr-url-input');
+      const customUrl = input ? input.value.trim() : '';
+      generateHeartQRCode(customUrl || window.location.href);
+    }
+
+    // Download Barcode Love sebagai PNG
+    function downloadQRCode() {
+      const canvas = document.getElementById('heart-qr-canvas');
+      if (!canvas) return;
+      const dataUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = 'Barcode-Love-Ulang-Tahun-Aera-16.png';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Salin Link (kompatibel iframe)
+    function copyPageLink() {
+      const urlInput = document.getElementById('qr-url-input');
+      const textToCopy = (urlInput && urlInput.value.trim()) ? urlInput.value.trim() : window.location.href;
+      const toast = document.getElementById('copy-toast');
+
+      const showToast = () => {
+        if (!toast) return;
+        toast.style.opacity = '1';
+        setTimeout(() => {
+          toast.style.opacity = '0';
+        }, 2500);
+      };
+
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = textToCopy;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast();
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textToCopy).then(showToast).catch(() => {});
+        }
+      }
+    }
+
+    // Tampilkan semua section dengan animasi fade-in
+    function revealSections() {
+      const sections = document.querySelectorAll('.fade-in-section');
+      sections.forEach((sec, idx) => {
+        setTimeout(() => {
+          sec.classList.add('visible');
+        }, idx * 120);
+      });
+    }
+
+    // Update Penghitung Kebersamaan sejak 17 Mei 2024
+    function updateAnniversaryCounter() {
+      const startDate = new Date('2024-05-17T00:00:00');
+      const now = new Date();
+      let diffMs = now - startDate;
+      if (diffMs < 0) diffMs = 0;
+
+      const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      let years = now.getFullYear() - startDate.getFullYear();
+      let months = now.getMonth() - startDate.getMonth();
+      let days = now.getDate() - startDate.getDate();
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+        days += prevMonth.getDate();
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      const yearsEl = document.getElementById('count-years');
+      const monthsEl = document.getElementById('count-months');
+      const daysEl = document.getElementById('count-days');
+      const totalDaysEl = document.getElementById('count-total-days');
+      const clockEl = document.getElementById('live-clock-detail');
+
+      if (yearsEl) yearsEl.textContent = years;
+      if (monthsEl) monthsEl.textContent = months;
+      if (daysEl) daysEl.textContent = days;
+      if (totalDaysEl) totalDaysEl.textContent = totalDays;
+
+      if (clockEl) {
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        clockEl.textContent = `${totalDays} hari • ${hours} jam ${minutes} menit ${seconds} detik bersama`;
+      }
+    }
+
+    // Render Galeri Foto Polaroid (jika container tersedia)
+    function renderPolaroidGallery() {
+      const container = document.getElementById('polaroid-grid') || document.getElementById('galeri-foto');
+      if (!container || container.dataset.rendered === 'true') return;
+      if (!document.getElementById('polaroid-grid')) return;
+      container.innerHTML = '';
+      photosData.forEach((photo) => {
+        const card = document.createElement('div');
+        card.className = 'polaroid-card';
+        card.style.transform = `rotate(${photo.rotate})`;
+        card.innerHTML = `
+          <div class="overflow-hidden rounded-xl bg-pink-100 aspect-[3/4]">
+            <img src="${photo.file}" alt="${photo.caption}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/300x400/ffe4ec/e11d58?text=Foto+Aera'" />
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-pink-700 text-center mt-3">${photo.caption}</p>
+        `;
+        container.appendChild(card);
+      });
+      container.dataset.rendered = 'true';
+    }
+
+    // Variabel Musik Web Audio API
+    let audioCtx = null;
+    let isPlayingMusic = false;
+    let musicTimeout = null;
+
+    // Kompatibilitas AudioContext untuk Safari iOS
+    function initAndResumeAudioForSafari() {
+      const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtxClass) return;
+      if (!audioCtx) {
+        audioCtx = new AudioCtxClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    const melodyNotes = [
+      // Happy Birthday to you
+      [261.63, 0.3], [261.63, 0.2], [293.66, 0.5], [261.63, 0.5], [349.23, 0.5], [329.63, 0.9],
+      // Happy Birthday to you
+      [261.63, 0.3], [261.63, 0.2], [293.66, 0.5], [261.63, 0.5], [392.00, 0.5], [349.23, 0.9],
+      // Happy Birthday dear Aera
+      [261.63, 0.3], [261.63, 0.2], [523.25, 0.5], [440.00, 0.5], [349.23, 0.5], [329.63, 0.5], [293.66, 0.8],
+      // Happy Birthday to you
+      [466.16, 0.3], [466.16, 0.2], [440.00, 0.5], [349.23, 0.5], [392.00, 0.5], [349.23, 1.0],
+    ];
+
+    function playMelodyLoop(index = 0) {
+      if (!isPlayingMusic) return;
+      initAndResumeAudioForSafari();
+      if (!audioCtx) return;
+
+      if (index >= melodyNotes.length) {
+        musicTimeout = setTimeout(() => playMelodyLoop(0), 1200);
+        return;
+      }
+
+      const [freq, dur] = melodyNotes[index];
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.09, audioCtx.currentTime + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+
+      musicTimeout = setTimeout(() => playMelodyLoop(index + 1), dur * 1000 + 80);
+    }
+
+    function toggleMusic() {
+      const btn = document.getElementById('music-toggle-btn');
+      if (isPlayingMusic) {
+        isPlayingMusic = false;
+        clearTimeout(musicTimeout);
+        btn.textContent = '🎵';
+      } else {
+        initAndResumeAudioForSafari();
+        isPlayingMusic = true;
+        btn.textContent = '⏸️';
+        playMelodyLoop(0);
+      }
+    }
+
+    function startMusicIfAllowed() {
+      if (!isPlayingMusic) {
+        toggleMusic();
+      }
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      initFloatingHearts();
+      renderPolaroidGallery();
+      updateAnniversaryCounter();
+      setInterval(updateAnniversaryCounter, 1000);
+    });
+  </script>
+</body>
+</html>
